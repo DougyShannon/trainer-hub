@@ -9,6 +9,7 @@ import { NotFoundPage } from "./NotFoundPage";
 import { useEngine } from "../teams/load";
 import type { Engine, MoveRow, NamedRow, SpeciesRow } from "../teams/engine";
 import { DEFAULT_FORMAT, FORMATS, isWild, type FormatGroup } from "../teams/formats";
+import { currentFormat } from "../../shared/battle/retired-formats";
 import { STAT_IDS, type PokemonSet, type StatID } from "../../shared/team-sets";
 
 const DRAFT_KEY = "trainer-hub:team-draft";
@@ -17,7 +18,8 @@ type Draft = { name: string; format: string; isPublic: boolean; sets: PokemonSet
 function readDraft(): Draft | null {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
-    return raw ? (JSON.parse(raw) as Draft) : null;
+    const draft = raw ? (JSON.parse(raw) as Draft) : null;
+    return draft && { ...draft, format: currentFormat(draft.format) };
   } catch {
     return null;
   }

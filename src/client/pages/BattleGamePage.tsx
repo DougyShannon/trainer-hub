@@ -9,7 +9,7 @@ import { BATTLE_OPPONENTS, battleFormat, battleOpponent, opponentTeam, LOAN_TEAM
 import { stadiumById } from "../battle/stadiums";
 import { FieldMon, HpBox, ShowdownSprite, StadiumBackdrop, type ShownMon } from "../components/battle/Scene";
 import { CalcCard, RESIDUAL_HINTS } from "../components/battle/CalcCard";
-import { savedBattleKey } from "./BattlePage";
+import { carryOverSavedBattle, savedBattleKey } from "./BattlePage";
 import { cleanForSim } from "../battle/live";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -148,6 +148,7 @@ function BattleGame({
 }) {
   const storeKey = savedBattleKey(user.trainerName, format.id, opponent.id);
   const [state] = useState(() => {
+    carryOverSavedBattle(user.trainerName, format.id, opponent.id);
     const saved = readSaved(storeKey);
     const setup = {
       formatid: format.id,

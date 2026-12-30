@@ -1,5 +1,5 @@
 // Builds src/client/battle/champions/showdown-sim.js: Pokémon Showdown's own battle simulator with
-// its Pokémon Champions rules (Regulation M-C), packed to run in the browser.
+// its Pokémon Champions rules (Regulation M-D), packed to run in the browser.
 //
 // The rest of the site runs on @pkmn/sim, which hasn't caught up with Champions yet (new Megas,
 // Stat Points instead of EVs, changed moves and items). When it does, this can go.
@@ -16,7 +16,7 @@ import * as esbuild from "esbuild";
 const here = dirname(fileURLToPath(import.meta.url));
 // --teams also builds a Node copy with Showdown's Champions random-team maker, used by make-teams.mjs.
 const TEAMS = process.argv.includes("--teams");
-const COMMIT = process.argv.slice(2).find((a) => !a.startsWith("--")) || "7244fe8e28fa8bc4d0809ae30d183c608b62bb2b";
+const COMMIT = process.argv.slice(2).find((a) => !a.startsWith("--")) || "3d04c821e98f0eb57591433cd517e0a25963319e";
 const ps = join(here, "ps");
 const out = join(here, "../../src/client/battle/champions/showdown-sim.js");
 

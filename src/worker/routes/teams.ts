@@ -3,6 +3,7 @@ import type { AppEnv } from "../types";
 import { requireUser } from "../lib/auth";
 import { parseJson } from "../lib/json";
 import { newDeckId } from "./decks";
+import { currentFormat } from "../../shared/battle/retired-formats";
 import { MAX_TEAM_SIZE, cleanSet, type PokemonSet, type TeamPreview } from "../../shared/team-sets";
 
 export const teams = new Hono<AppEnv>();
@@ -10,7 +11,7 @@ export const teams = new Hono<AppEnv>();
 export const teamSummary = (r: Record<string, unknown>) => ({
   id: r.id as string,
   name: r.name as string,
-  format: r.format as string,
+  format: currentFormat(r.format),
   preview: parseJson<TeamPreview[]>(r.preview, []),
   isPublic: !!r.is_public,
   updatedAt: r.updated_at as string,
@@ -20,7 +21,7 @@ export const teamSummary = (r: Record<string, unknown>) => ({
 /** Checks a team sent by the browser. Legality is checked in the browser with Showdown's own rules. */
 function readTeamBody(body: Record<string, unknown>) {
   const name = String(body.name ?? "").trim().slice(0, 60) || "Untitled team";
-  const format = /^[a-z0-9]{3,40}$/.test(String(body.format)) ? String(body.format) : "gen9ou";
+  const format = /^[a-z0-9]{3,40}$/.test(String(body.format)) ? currentFormat(body.format) : "gen9ou";
   const sets = (Array.isArray(body.sets) ? body.sets : [])
     .slice(0, MAX_TEAM_SIZE)
     .map(cleanSet)
