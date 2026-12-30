@@ -1,5 +1,5 @@
 // Which copy of Pokémon Showdown's simulator runs a format. Most formats use @pkmn/sim. Pokémon
-// Champions formats (Regulation M-C) use a newer build of Showdown itself, made by
+// Champions formats (Regulation M-D) use a newer build of Showdown itself, made by
 // scripts/champions-engine/build.mjs, because @pkmn/sim doesn't have Champions yet. Both have
 // the same parts with the same names, so the rest of the battle code works with either.
 

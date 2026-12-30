@@ -131,8 +131,11 @@ export class BattleSession {
     const start = replay?.find((l) => l.startsWith(">start "));
     const startOpts = start ? JSON.parse(start.slice(7)) : { formatid: setup.formatid };
     const lib = simLib(startOpts.formatid ?? setup.formatid);
-    allowDynamax(lib.Side);
-    allowDarkVoid(lib.Dex);
+    // Only the Wild formats need these, and the Champions engine's data can't be changed (it's frozen).
+    if (hasDynamax(startOpts.formatid ?? setup.formatid)) {
+      allowDynamax(lib.Side);
+      allowDarkVoid(lib.Dex);
+    }
     this.battle = new lib.Battle({ ...startOpts, send: (type: string, data: unknown) => this.receive(type, data) });
     if (hasDynamax(this.battle.format.id)) {
       // Both players' Dynamax starts unused, set just before the battle sends its first choices.
@@ -312,7 +315,9 @@ export class BattleSession {
       const msg = text.slice(nl + 1);
       if (side !== this.me) return;
       if (msg.startsWith("|request|")) {
-        const req = JSON.parse(msg.slice(9)) as Request;
+        const req = JSON.parse(msg.slice(9)) as Request | null;
+        // A battle that's already over (opened again to look back) has nothing left to choose.
+        if (!req) return;
         this.request = { ...req, rqid: req.rqid ?? ++this.requests };
       } else if (msg.startsWith("|error|")) {
         this.error = msg.slice(7).replace(/^\[[^\]]+\]\s*/, "");

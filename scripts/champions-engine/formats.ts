@@ -2,6 +2,19 @@
 export const Formats: import("./ps/sim/dex-formats").FormatList = [
   { section: "Champions" },
   {
+    name: "[Gen 9 Champions] BSS Reg M-D",
+    mod: "champions",
+    ruleset: ["Flat Rules"],
+  },
+  {
+    name: "[Gen 9 Champions] VGC 2026 Reg M-D",
+    mod: "champions",
+    gameType: "doubles",
+    ruleset: ["Flat Rules"],
+  },
+  // The last regulation, kept only so battles started under it still open. They play by the current
+  // data: Showdown keeps one copy of Champions, and everything legal in M-C is legal in M-D.
+  {
     name: "[Gen 9 Champions] BSS Reg M-C",
     mod: "champions",
     ruleset: ["Flat Rules"],

@@ -1,7 +1,7 @@
 // The Team Builder's game knowledge: Pokémon, moves, abilities, items, natures, format rules,
 // stat maths and the Showdown text format. It all comes from @pkmn/sim, the browser build of
 // Pokémon Showdown's own simulator (MIT licence), so our legality checks match Showdown's.
-// Pokémon Champions formats (Regulation M-C) use the newer Showdown build in battle/champions,
+// Pokémon Champions formats (Regulation M-D) use the newer Showdown build in battle/champions,
 // which has Champions' own Pokémon, Mega Stones and Stat Points; `loadFor` downloads it.
 // This file is large, so pages load it on demand with `loadEngine()` rather than importing it.
 
@@ -47,6 +47,12 @@ function find<K extends "species" | "moves" | "abilities" | "items">(kind: K, na
   return other?.exists ? other : main;
 }
 
+/** Champions abilities too new for the main data's descriptions. */
+const NEW_ABILITIES: Record<string, string> = {
+  specialorder: "On switch-in, this Pokemon's Sp. Atk is raised by 1 stage.",
+  auraguard: "This Pokemon receives 1/2 damage from contact moves.",
+};
+
 /**
  * What a move, item or ability does, in one line. The Champions engine is built without the
  * description text (and the Hidden Power types have none), so fall back to the main data's
@@ -55,7 +61,7 @@ function find<K extends "species" | "moves" | "abilities" | "items">(kind: K, na
 function describe(kind: "moves" | "items" | "abilities", e: { id: string; shortDesc?: string; desc?: string }): string {
   if (e.shortDesc || e.desc) return e.shortDesc || e.desc || "";
   const main = Dex[kind].get(e.id) as { shortDesc?: string; desc?: string };
-  return main.shortDesc || main.desc || "";
+  return main.shortDesc || main.desc || NEW_ABILITIES[e.id] || "";
 }
 
 export const STAT_LABELS: Record<StatID, string> = { hp: "HP", atk: "Atk", def: "Def", spa: "SpA", spd: "SpD", spe: "Spe" };

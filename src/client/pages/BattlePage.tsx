@@ -4,6 +4,7 @@ import { send, useApi, type TeamSummary } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { ErrorBox, Loading, PageLogo } from "../components/ui";
 import { BATTLE_FORMATS, BATTLE_OPPONENTS, LOAN_TEAMS, battleFormat, type BattleFormat, type BattleFormatId } from "../../shared/battle/opponents";
+import { formatsReplacedBy } from "../../shared/battle/retired-formats";
 import { teamFormatLabel } from "../teams/formats";
 import { STADIUMS, savedStadium, saveStadium, stadiumById } from "../battle/stadiums";
 import { StadiumPreview, ShowdownSprite } from "../components/battle/Scene";
@@ -32,7 +33,24 @@ function readChoice(): Partial<Choice> {
 export const savedBattleKey = (trainer: string, format: string, opponent: string) =>
   `trainer-hub:battle:${trainer.toLowerCase()}:${format}:${opponent}`;
 
+/** Moves a battle saved under a retired Champions regulation to where the current one looks for it. */
+export function carryOverSavedBattle(trainer: string, format: string, opponent: string) {
+  try {
+    const key = savedBattleKey(trainer, format, opponent);
+    for (const old of formatsReplacedBy(format)) {
+      const oldKey = savedBattleKey(trainer, old, opponent);
+      const saved = localStorage.getItem(oldKey);
+      if (!saved) continue;
+      if (!localStorage.getItem(key)) localStorage.setItem(key, saved);
+      localStorage.removeItem(oldKey);
+    }
+  } catch {
+    // Storage blocked: nothing was saved to carry over.
+  }
+}
+
 export function hasSavedBattle(trainer: string, format: string, opponent: string) {
+  carryOverSavedBattle(trainer, format, opponent);
   try {
     return !!localStorage.getItem(savedBattleKey(trainer, format, opponent));
   } catch {
